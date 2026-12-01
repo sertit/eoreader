@@ -291,7 +291,7 @@ def write(xds: xr.DataArray, filepath: AnyPathStrType, **kwargs) -> None:
         and misc.compare_version("numpy", "2.1", "<")
     )
 
-    rasters.write(
+    delayed = rasters.write(
         xds,
         output_path=filepath,
         driver=get_driver(kwargs),
@@ -302,6 +302,8 @@ def write(xds: xr.DataArray, filepath: AnyPathStrType, **kwargs) -> None:
     # Set back the previous long name
     if previous_long_name and xds.rst.count > 1:
         xds.attrs["long_name"] = previous_long_name
+
+    return delayed
 
 
 def quick_xml_to_dict(element: etree._Element) -> tuple:
