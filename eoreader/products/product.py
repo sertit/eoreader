@@ -1971,7 +1971,7 @@ class Product:
                         coeff_x = def_w / out_w
                         coeff_y = def_h / out_h
                         dst_tr = def_tr
-                        dst_tr *= dst_tr.scale(coeff_x, coeff_y)
+                        dst_tr @= dst_tr.scale(coeff_x, coeff_y)
 
                     except (TypeError, KeyError) as exc:
                         raise ValueError(
@@ -2078,7 +2078,7 @@ class Product:
                         coeff_x = def_w / out_w
                         coeff_y = def_h / out_h
                         dst_tr = def_tr
-                        dst_tr *= dst_tr.scale(coeff_x, coeff_y)
+                        dst_tr @= dst_tr.scale(coeff_x, coeff_y)
 
                     except (TypeError, KeyError) as exc:
                         raise ValueError(

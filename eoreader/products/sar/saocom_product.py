@@ -269,7 +269,8 @@ class SaocomProduct(SarProduct):
         default_arr = utils.read(
             self.get_default_band_path(),
             pixel_size=max(
-                self.resolution * 10, float(os.environ.get(SAR_DEF_PIXEL_SIZE, 0))
+                self.resolution * self._footprint_dezoom,
+                float(os.environ.get(SAR_DEF_PIXEL_SIZE, 0)),
             ),
             resampling=Resampling.nearest,
         )
