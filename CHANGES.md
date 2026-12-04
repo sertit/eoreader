@@ -16,6 +16,7 @@
 - DOC: Update dead external links in docs, docstrings and notebooks
 - DOC: Add AI-assisted contribution onboarding
 - DOC: Update notebooks
+- DOC: Add CNES / Geodes Tools acknowledgement in CONTEXT.md [#340](https://github.com/sertit/eoreader/issues/340)
 - CI: Correctly handle dask states during tests
 
 ## 0.24.4 (2026-09-28)
