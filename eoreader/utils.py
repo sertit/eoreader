@@ -25,7 +25,6 @@ from typing import Callable
 
 import numpy as np
 import pandas as pd
-import geopandas as gpd
 import rasterio
 import xarray as xr
 from lxml import etree
@@ -33,8 +32,7 @@ from rasterio import errors
 from rasterio.enums import Resampling
 from rasterio.errors import NotGeoreferencedWarning
 from rasterio.rpc import RPC
-from sertit import AnyPath, files, geometry, path, rasters, misc, vectors
-from sertit.snap import SU_MAX_CORE
+from sertit import AnyPath, files, geometry, path, rasters, misc
 from sertit.types import AnyPathStrType, AnyPathType, AnyXrDataStructure
 
 from eoreader import EOREADER_NAME, cache
@@ -712,41 +710,6 @@ def get_band_resampling():
         LOGGER.debug(f"Band resampling overridden to '{resampling.name}'.")
 
     return resampling
-
-
-def get_window_suffix(window, max_extent: gpd.GeoDataFrame = None) -> str:
-    """Get the window suffix to add it into band filenames"""
-    win_suffix = ""
-    if window is not None:
-        equals = False
-
-        # Only add a window suffix in case the window doesn't correspond to the product extent
-        if max_extent is not None:
-            if path.is_path(window):
-                win = vectors.read(window).dissolve().geometry
-            elif isinstance(window, gpd.GeoDataFrame):
-                win = window.dissolve().geometry
-            else:
-                win = window
-
-            with contextlib.suppress(Exception):
-                ext = max_extent.dissolve().geometry
-                equals = ext.crs == win.crs and (
-                    win.geom_equals_exact(ext, tolerance=0.1).any()
-                    or ext.geometry.within(win).any()
-                )
-
-        if not equals:
-            if path.is_path(window):
-                win_suffix = path.get_filename(window)
-            elif isinstance(window, gpd.GeoDataFrame):
-                win_suffix = window.attrs.get("name")
-
-            # Fallback
-            if not win_suffix:
-                win_suffix = f"win{files.hash_file_content(str(window))}"
-
-    return win_suffix
 
 
 def get_driver(kwargs: dict) -> str:

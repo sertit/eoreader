@@ -362,19 +362,16 @@ class PlanetProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"LC08_L1GT_023030_20200518_20200527_01_T2"
+            >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
             >>> prod.footprint()
-               index                                           geometry
-            0      0  POLYGON ((366165.000 4899735.000, 366165.000 4...
 
-        Override of the generic function because landsat nodata seems to be different in QA than in regular bands.
-        Indeed, nodata pixels vary according to the band sensor footprint,
-        whereas QA nodata is where at least one band has nodata.
+        Override of the generic function because Planet nodata comes from the unusable data mask (UDM) instead of a QA band.
+        Indeed, the UDM flags the unusable pixels once for the whole product, whatever the band.
 
-        We chose to keep QA nodata values for the footprint in order to show where all bands are valid.
+        We chose to keep the unusable mask values for the footprint in order to show where all bands are usable.
 
-        **TL;DR: We use the QA nodata value to determine the product's footprint**.
+        **TL;DR: We use the unusable data mask (UDM) to determine the product's footprint**.
 
         Returns:
             gpd.GeoDataFrame: Footprint as a GeoDataFrame
@@ -401,15 +398,9 @@ class PlanetProduct(OpticalProduct):
 
             >>> from eoreader.reader import Reader
             >>> from eoreader.bands import *
-            >>> path = r"SENTINEL2A_20190625-105728-756_L2A_T31UEQ_C_V2-2"
+            >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
             >>> prod.get_band_paths([GREEN, RED])
-            {
-                <SpectralBandNames.GREEN: 'GREEN'>:
-                'SENTINEL2A_20190625-105728-756_L2A_T31UEQ_C_V2-2/SENTINEL2A_20190625-105728-756_L2A_T31UEQ_C_V2-2_FRE_B3.tif',
-                <SpectralBandNames.RED: 'RED'>:
-                'SENTINEL2A_20190625-105728-756_L2A_T31UEQ_C_V2-2/SENTINEL2A_20190625-105728-756_L2A_T31UEQ_C_V2-2_FRE_B4.tif'
-            }
 
         Args:
             band_list (list): List of the wanted bands
@@ -809,10 +800,8 @@ class PlanetProduct(OpticalProduct):
 
             >>> from eoreader.reader import Reader
             >>> from eoreader.bands import *
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
-            >>> prod.has_index(DETFOO)
-            True
 
         Args:
             mask (BandNames): Mask
@@ -910,12 +899,10 @@ class PlanetProduct(OpticalProduct):
 
         .. code-block:: python
 
-            >>> from eoreader.bands import *
             >>> from eoreader.reader import Reader
-            >>> path = r"SENTINEL2B_20190401-105726-885_L2A_T31UEQ_D_V2-0.zip"
+            >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
-            >>> prod.open_mask("EDG", GREEN)
-            array([[[0, ..., 0]]], dtype=uint8)
+            >>> prod._open_mask_udm2("UNUSABLE")
 
         Args:
             mask_id: Mask ID
@@ -1072,10 +1059,9 @@ class PlanetProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"SENTINEL2A_20190625-105728-756_L2A_T31UEQ_C_V2-2"
+            >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
             >>> prod.get_mean_sun_angles()
-            (154.554755774838, 27.5941391571236)
 
         Returns:
             (float, float): Mean Azimuth and Zenith angle
@@ -1142,7 +1128,7 @@ class PlanetProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
             >>> prod.get_mean_viewing_angles()
 
@@ -1220,10 +1206,9 @@ class PlanetProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
             >>> prod.get_cloud_cover()
-            55.5
 
         Returns:
             float: Cloud cover as given in the metadata
@@ -1264,10 +1249,9 @@ class PlanetProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
             >>> prod.get_orbit_direction().value
-            "DESCENDING"
 
         Returns:
             OrbitDirection: Orbit direction (ASCENDING/DESCENDING)

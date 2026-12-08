@@ -41,7 +41,7 @@ from pyresample.bilinear import XArrayBilinearResampler
 from rasterio import crs as riocrs
 from rasterio.enums import Resampling
 from rasterio.errors import NotGeoreferencedWarning
-from sertit import path, perf, rasters, types, vectors, xml
+from sertit import path, perf, rasters, types, vectors
 from sertit.misc import ListEnum
 from sertit.types import AnyPathStrType, AnyPathType
 from shapely.geometry import Polygon, box
@@ -183,7 +183,7 @@ class S3Product(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = "S3B_SL_1_RBT____20191115T233722_20191115T234022_20191117T031722_0179_032_144_3420_LN2_O_NT_003.SEN3"
+            >>> path = r"S3B_SL_1_RBT____20191115T233722_20191115T234022_20191117T031722_0179_032_144_3420_LN2_O_NT_003.SEN3"
             >>> prod = Reader().open(path)
             >>> prod.extent()
                                                         geometry
@@ -209,11 +209,9 @@ class S3Product(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"S3B_SL_1_RBT____20191115T233722_20191115T234022_20191117T031722_0179_032_144_3420_LN2_O_NT_003.SEN3"
             >>> prod = Reader().open(path)
             >>> prod.footprint()
-               index                                           geometry
-            0      0  POLYGON ((199980.000 4500000.000, 199980.000 4...
 
         Returns:
             gpd.GeoDataFrame: Footprint as a GeoDataFrame
@@ -261,10 +259,9 @@ class S3Product(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"S3B_SL_1_RBT____20191115T233722_20191115T234022_20191117T031722_0179_032_144_3420_LN2_O_NT_003.SEN3"
             >>> prod = Reader().open(path)
             >>> prod.crs()
-            CRS.from_epsg(32630)
 
         Returns:
             rasterio.crs.CRS: CRS object
@@ -323,7 +320,7 @@ class S3Product(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = "S3B_SL_1_RBT____20191115T233722_20191115T234022_20191117T031722_0179_032_144_3420_LN2_O_NT_003.SEN3"
+            >>> path = r"S3B_SL_1_RBT____20191115T233722_20191115T234022_20191117T031722_0179_032_144_3420_LN2_O_NT_003.SEN3"
             >>> prod = Reader().open(path)
             >>> prod.get_datetime(as_datetime=True)
             datetime.datetime(2019, 11, 15, 23, 37, 22)
@@ -384,7 +381,7 @@ class S3Product(OpticalProduct):
 
             >>> from eoreader.reader import Reader
             >>> from eoreader.bands import *
-            >>> path = "S3B_SL_1_RBT____20191115T233722_20191115T234022_20191117T031722_0179_032_144_3420_LN2_O_NT_003.SEN3"
+            >>> path = r"S3B_SL_1_RBT____20191115T233722_20191115T234022_20191117T031722_0179_032_144_3420_LN2_O_NT_003.SEN3"
             >>> prod = Reader().open(path)
             >>> prod.get_band_paths([GREEN, RED])
             Executing processing graph
@@ -683,83 +680,31 @@ class S3Product(OpticalProduct):
 
     @cache
     def _read_mtd(self) -> (etree._Element, dict):
-        """
-        Read metadata and output the metadata XML root and its namespaces as a dict
-
-        .. code-block:: python
-
-            >>> from eoreader.reader import Reader
-            >>> path = "S3B_SL_1_RBT____20191115T233722_20191115T234022_20191117T031722_0179_032_144_3420_LN2_O_NT_003.SEN3"
-            >>> prod = Reader().open(path)
-            >>> prod.read_mtd()
-            (<Element level1Product at 0x1b845b7ab88>, '')
-
-        Returns:
-            (etree._Element, dict): Metadata XML root and its namespace
-        """
-        # Open first nc file as every file should have the global attributes
-        # Here in read_mtd we don't know which type of product we have (before determining the correct constellation)
-        # Manage archives
-        if self.is_archived:
-            if path.is_cloud_path(self.path):
-                # Download the whole product (sadly)
-                on_disk = io.BytesIO(self.path.read_bytes())
-            else:
-                on_disk = self.path
-
-            # Cannot read zipped+netcdf files -> we are forced to dezip them
-            with zipfile.ZipFile(on_disk, "r") as zip_ds:
-                filenames = [f.filename for f in zip_ds.filelist]
-                regex = re.compile(f".*{self._tie_geo_file}")
-                with io.BytesIO(
-                    zip_ds.read(list(filter(regex.match, filenames))[0])
-                ) as bf:
-                    netcdf_ds = xr.open_dataset(bf)
-        else:
-            geom_file = self.path.joinpath(self._tie_geo_file)
-
-            if not geom_file.is_file():
-                raise InvalidProductError(
-                    "This Sentinel-3 product has no geometry file !"
-                )
-
-            # Open DS
-            if path.is_cloud_path(geom_file):
-                with io.BytesIO(geom_file.read_bytes()) as bf:
-                    netcdf_ds = xr.open_dataset(bf)
-            else:
-                netcdf_ds = xr.open_dataset(geom_file)
-
-        # Parsing global attributes
-        global_attr_names = [
-            "absolute_orbit_number",
-            "comment",
-            "contact",
-            "creation_time",
-            "history",
-            "institution",
-            "netCDF_version",
-            "product_name",
-            "references",
-            "resolution",
-            "source",
-            "start_offset",
-            "start_time",
-            "stop_time",
-            "title",
-            # OLCI
-            "ac_subsampling_factor",
-            "al_subsampling_factor",
-            # SLSTR
-            "track_offset",
-        ]
-
-        mtd_el = xml.convert_to_xml(netcdf_ds, attributes=global_attr_names)
-
-        # Close dataset
-        netcdf_ds.close()
-
-        return mtd_el, {}
+        """See `ProductMetadata.read_netcdf`."""
+        return self._metadata.read_netcdf(
+            global_attr_names=[
+                "absolute_orbit_number",
+                "comment",
+                "contact",
+                "creation_time",
+                "history",
+                "institution",
+                "netCDF_version",
+                "product_name",
+                "references",
+                "resolution",
+                "source",
+                "start_offset",
+                "start_time",
+                "stop_time",
+                "title",
+                # OLCI
+                "ac_subsampling_factor",
+                "al_subsampling_factor",
+                # SLSTR
+                "track_offset",
+            ]
+        )
 
     def _read_nc(
         self,

@@ -764,7 +764,7 @@ class S2Product(OpticalProduct):
             >>> from eoreader.bands import *
             >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
             >>> prod = Reader().open(path)
-            >>> prod.has_index(DETFOO)
+            >>> prod._has_mask(S2MaskBandNames.DETFOO)
             True
 
         Args:
@@ -1467,7 +1467,7 @@ class S2Product(OpticalProduct):
             >>> from eoreader.bands import *
             >>> path = r"S2A_MSIL2A_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
             >>> prod = Reader().open(path)
-            >>> prod.has_index(SCL)
+            >>> prod._has_s2_l2a_bands(SCL)
             True
 
         Args:

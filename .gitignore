@@ -12,6 +12,9 @@ cov.xml
 *.lock
 .run
 _*.py
+# the scratch-file rule above also matches __init__.py; keep package markers tracked
+!__init__.py
+.project
 
 # Discard CI/OUTPUTS
 ci/**/*.tif

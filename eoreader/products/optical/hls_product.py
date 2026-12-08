@@ -164,9 +164,9 @@ class HlsProduct(OpticalProduct):
 
             >>> from eoreader.reader import Reader
             >>> from eoreader.bands import *
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"HLS.S30.T60HTE.2022103T222539.v2.0"
             >>> prod = Reader().open(path)
-            >>> prod.has_index(DETFOO)
+            >>> prod._has_mask(HlsMaskBandNames.FMASK)
             True
 
         Args:
@@ -230,9 +230,7 @@ class HlsProduct(OpticalProduct):
         """
         Load nodata (unimaged pixels) as a numpy array.
 
-        See
-        `here <https://assets.planet.com/docs/Planet_Combined_Imagery_Product_Specs_letter_screen.pdf>`_
-        (unusable data mask) for more information.
+        Nodata pixels are the ones flagged by the Fmask band (see `_mask_nodata`).
 
         Args:
             pixel_size (float): Band pixel size in meters
@@ -259,19 +257,16 @@ class HlsProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"LC08_L1GT_023030_20200518_20200527_01_T2"
+            >>> path = r"HLS.S30.T60HTE.2022103T222539.v2.0"
             >>> prod = Reader().open(path)
-            >>> prod.footprint
-               index                                           geometry
-            0      0  POLYGON ((366165.000 4899735.000, 366165.000 4...
+            >>> prod.footprint()
 
-        Override of the generic function because landsat nodata seems to be different in QA than in regular bands.
-        Indeed, nodata pixels vary according to the band sensor footprint,
-        whereas QA nodata is where at least one band has nodata.
+        Override of the generic function because HLS nodata comes from the Fmask QA band instead of the regular bands.
+        Indeed, a pixel is nodata when the Fmask flags it as such, whatever its value in the regular bands.
 
-        We chose to keep QA nodata values for the footprint in order to show where all bands are valid.
+        We chose to keep the Fmask nodata values for the footprint in order to show where all bands are valid.
 
-        **TL;DR: We use the QA nodata value to determine the product's footprint**.
+        **TL;DR: We use the Fmask nodata value to determine the product's footprint**.
 
         Returns:
             gpd.GeoDataFrame: Footprint as a GeoDataFrame
@@ -296,7 +291,7 @@ class HlsProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"HLS.S30.T60HTE.2022103T222539.v2.0.B01.tif"
+            >>> path = r"HLS.S30.T60HTE.2022103T222539.v2.0"
             >>> prod = Reader().open(path)
             >>> prod.get_tile_name()
             'T60HTE'
@@ -599,12 +594,10 @@ class HlsProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"LC08_L1GT_023030_20200518_20200527_01_T2"
+            >>> path = r"HLS.S30.T60HTE.2022103T222539.v2.0"
             >>> prod = Reader().open(path)
             >>> prod.get_datetime(as_datetime=True)
-            datetime.datetime(2020, 5, 18, 16, 34, 7)
             >>> prod.get_datetime(as_datetime=False)
-            '20200518T163407'
 
         Args:
             as_datetime (bool): Return the date as a datetime.datetime. If false, returns a string.
@@ -677,15 +670,9 @@ class HlsProduct(OpticalProduct):
 
             >>> from eoreader.reader import Reader
             >>> from eoreader.bands import *
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"HLS.S30.T60HTE.2022103T222539.v2.0"
             >>> prod = Reader().open(path)
             >>> prod.get_band_paths([GREEN, RED])
-            {
-                <SpectralBandNames.GREEN: 'GREEN'>:
-                    'LC08_L1GT_023030_20200518_20200527_01_T2/LC08_L1GT_023030_20200518_20200527_01_T2_B3.TIF',
-                <SpectralBandNames.RED: 'RED'>:
-                    'LC08_L1GT_023030_20200518_20200527_01_T2/LC08_L1GT_023030_20200518_20200527_01_T2_B4.TIF'
-            }
 
         Args:
             band_list (list): List of the wanted bands
@@ -891,10 +878,9 @@ class HlsProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"LC08_L1GT_023030_20200518_20200527_01_T2.SAFE.zip"
+            >>> path = r"HLS.S30.T60HTE.2022103T222539.v2.0"
             >>> prod = Reader().open(path)
             >>> prod.get_mean_sun_angles()
-            (140.80752656, 61.93065805)
 
         Returns:
             (float, float): Mean Azimuth and Zenith angle
@@ -998,10 +984,9 @@ class HlsProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"HLS.S30.T60HTE.2022103T222539.v2.0"
             >>> prod = Reader().open(path)
             >>> prod.get_cloud_cover()
-            55.5
 
         Returns:
             float: Cloud cover as given in the metadata

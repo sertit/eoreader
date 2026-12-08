@@ -246,8 +246,6 @@ class S2E84Product(OpticalProduct):
             >>> from eoreader.bands import *
             >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
             >>> prod = Reader().open(path)
-            >>> prod.has_index(DETFOO)
-            True
 
         Args:
             mask (BandNames): Mask

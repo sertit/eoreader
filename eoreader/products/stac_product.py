@@ -277,28 +277,8 @@ class StacProduct(Product):
         return self.get_s3_client(requester_pays=True, region_name="us-west-2")
 
     def _read_mtd_xml_stac(self, mtd_url, **kwargs) -> (etree._Element, dict):
-        """
-        Read metadata and output the metadata XML root and its namespaces as a dict
-
-        Args:
-            mtd_from_path (str): Metadata regex (glob style) to find from extracted product
-            mtd_archived (str): Metadata regex (re style) to find from archived product
-
-        Returns:
-            (etree._Element, dict): Metadata XML root and its namespaces
-
-        """
-        mtd_str = self.read_href(mtd_url, clients=self.clients)
-        root = etree.fromstring(mtd_str)
-
-        # Get namespaces map (only useful ones)
-        nsmap = {key: f"{{{ns}}}" for key, ns in root.nsmap.items()}
-        pop_list = ["xsi", "xs", "xlink"]
-        for ns in pop_list:
-            if ns in nsmap:
-                nsmap.pop(ns)
-
-        return root, nsmap
+        """See `ProductMetadata.read_xml_stac`."""
+        return self._metadata.read_xml_stac(mtd_url, **kwargs)
 
 
 # TODO: expose other functions

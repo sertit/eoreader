@@ -566,7 +566,7 @@ class Rs2Product(SarProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"LC08_L1GT_023030_20200518_20200527_01_T2"
+            >>> path = r"RS2_OK73950_PK661843_DK590667_U25W2_20160228_112418_HH_SGF.zip"
             >>> prod = Reader().open(path)
             >>> prod.read_mtd()
             (<Element {http://www.rsi.ca/rs2/prod/xml/schemas}product at 0x1c0efbd37c8>,
@@ -598,10 +598,9 @@ class Rs2Product(SarProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"RS2_OK73950_PK661843_DK590667_U25W2_20160228_112418_HH_SGF.zip"
             >>> prod = Reader().open(path)
             >>> prod.get_orbit_direction().value
-            "DESCENDING"
 
         Returns:
             OrbitDirection: Orbit direction (ASCENDING/DESCENDING)
