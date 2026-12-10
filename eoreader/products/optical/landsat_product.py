@@ -956,7 +956,7 @@ class LandsatProduct(OpticalProduct):
 
             >>> from eoreader.reader import Reader
             >>> from eoreader.bands import *
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"LC08_L1GT_023030_20200518_20200527_01_T2"
             >>> prod = Reader().open(path)
             >>> prod.get_band_paths([GREEN, RED])
             {
@@ -1155,9 +1155,9 @@ class LandsatProduct(OpticalProduct):
 
             >>> from eoreader.reader import Reader
             >>> from eoreader.bands import *
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"LC08_L1GT_023030_20200518_20200527_01_T2"
             >>> prod = Reader().open(path)
-            >>> prod.has_index(DETFOO)
+            >>> prod._has_mask(LandsatMaskBandNames.BQA)
             True
 
         Args:
@@ -1948,10 +1948,10 @@ class LandsatProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"LC08_L1GT_023030_20200518_20200527_01_T2"
             >>> prod = Reader().open(path)
             >>> prod.get_cloud_cover()
-            55.5
+            100.0
 
         Returns:
             float: Cloud cover as given in the metadata

@@ -764,7 +764,7 @@ class S3OlciProduct(S3Product):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = "S3B_SL_1_RBT____20191115T233722_20191115T234022_20191117T031722_0179_032_144_3420_LN2_O_NT_003.SEN3"
+            >>> path = r"S3B_SL_1_RBT____20191115T233722_20191115T234022_20191117T031722_0179_032_144_3420_LN2_O_NT_003.SEN3"
             >>> prod = Reader().open(path)
             >>> prod.get_mean_sun_angles()
             (78.55043955912154, 31.172127033319388)

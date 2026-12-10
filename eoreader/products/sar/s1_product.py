@@ -415,10 +415,10 @@ class S1Product(SarProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"S1B_IW_GRDH_1SDV_20191215T180300_20191215T180325_019379_0249B2_C99C.SAFE"
             >>> prod = Reader().open(path)
             >>> prod.get_orbit_direction().value
-            "DESCENDING"
+            'ASCENDING'
 
         Returns:
             OrbitDirection: Orbit direction (ASCENDING/DESCENDING)

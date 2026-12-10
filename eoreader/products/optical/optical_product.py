@@ -597,34 +597,9 @@ class OpticalProduct(Product):
         Returns:
             dict: Dictionary {band_name, band_xarray}
         """
-        band_dict = {}
-        if bands:
-            # First, try to open the cloud band written on disk
-            bands_to_load = []
-            for band in bands:
-                cloud_path, cloud_exists = self._is_existing(
-                    self.get_band_file_name(band, pixel_size, size, **kwargs)
-                )
-                if cloud_exists:
-                    band_dict[band] = utils.read(cloud_path)
-                else:
-                    bands_to_load.append(band)
-
-            # Then load other bands that haven't been loaded before
-            loaded_bands = self._open_clouds(bands_to_load, pixel_size, size, **kwargs)
-
-            # Write them on disk
-            for band_id, band_arr in loaded_bands.items():
-                cloud_path = self.get_band_path(
-                    band_id, pixel_size, size, writable=True, **kwargs
-                )
-                band_arr = utils.write_path_in_attrs(band_arr, cloud_path)
-                utils.write(band_arr, cloud_path)
-
-            # Merge the dict
-            band_dict.update(loaded_bands)
-
-        return band_dict
+        return self._pipeline._load_raster_bands(
+            bands, pixel_size=pixel_size, size=size, **kwargs
+        )
 
     @abstractmethod
     def _open_masks(
@@ -667,49 +642,14 @@ class OpticalProduct(Product):
         Returns:
             dict: Dictionary {band_name, band_xarray}
         """
-        if ref_arr is not None:
-            pixel_size = ref_arr.rst.res
-            size = None
-
-        band_dict = {}
-        if bands:
-            # First, try to open the cloud band written on disk
-            bands_to_load = []
-            for band in bands:
-                mask_path, mask_exists = self._is_existing(
-                    self.get_band_file_name(band, pixel_size, size, **kwargs)
-                )
-                if mask_exists:
-                    mask_arr = utils.read(mask_path)
-                    if ref_arr is not None:
-                        mask_arr = rasters.collocate(ref_arr, mask_arr)
-                    band_dict[band] = mask_arr
-                else:
-                    bands_to_load.append(band)
-
-            # Then load other bands that haven't been loaded before
-            loaded_bands = self._open_masks(bands_to_load, pixel_size, size, **kwargs)
-
-            # Write them on disk
-            for band_id, mask_arr in loaded_bands.items():
-                if ref_arr is not None:
-                    mask_arr = rasters.collocate(ref_arr, mask_arr)
-
-                mask_path = self.get_band_path(
-                    band_id, pixel_size, size, writable=True, **kwargs
-                )
-                mask_arr = utils.write_path_in_attrs(mask_arr, mask_path)
-                utils.write(
-                    mask_arr,
-                    mask_path,
-                    dtype=mask_arr.encoding["dtype"],  # This field is mandatory
-                    nodata=mask_arr.encoding.get("_FillValue"),
-                )
-
-            # Merge the dict
-            band_dict.update(loaded_bands)
-
-        return band_dict
+        return self._pipeline._load_raster_bands(
+            bands,
+            ref_arr=ref_arr,
+            nodata_policy=True,
+            pixel_size=pixel_size,
+            size=size,
+            **kwargs,
+        )
 
     def _create_mask(
         self, xda: xr.DataArray, cond: np.ndarray, nodata: np.ndarray = None

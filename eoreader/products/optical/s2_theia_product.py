@@ -582,9 +582,9 @@ class S2TheiaProduct(OpticalProduct):
 
             >>> from eoreader.reader import Reader
             >>> from eoreader.bands import *
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"SENTINEL2A_20190625-105728-756_L2A_T31UEQ_C_V2-2"
             >>> prod = Reader().open(path)
-            >>> prod.has_index(DETFOO)
+            >>> prod._has_mask(S2TheiaMaskBandNames.EDG)
             True
 
         Args:

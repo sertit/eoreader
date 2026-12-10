@@ -533,10 +533,10 @@ class TsxProduct(SarProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"TSX1_SAR__MGD_SE___SM_S_SRA_20200605T042203_20200605T042211"
             >>> prod = Reader().open(path)
             >>> prod.get_orbit_direction().value
-            "DESCENDING"
+            'DESCENDING'
 
         Returns:
             OrbitDirection: Orbit direction (ASCENDING/DESCENDING)

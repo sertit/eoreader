@@ -1540,7 +1540,7 @@ class SarProduct(Product):
             >>> from eoreader.bands import *
             >>> path = r"S1A_IW_GRDH_1SDV_20191215T060906_20191215T060931_030355_0378F7_3696.zip"
             >>> prod = Reader().open(path)
-            >>> prod.has_cloud_band(CLOUDS)
+            >>> prod._has_cloud_band(CLOUDS)
             False
         """
         return False

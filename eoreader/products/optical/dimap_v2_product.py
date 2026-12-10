@@ -817,7 +817,7 @@ class DimapV2Product(VhrProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"IMG_PHR1B_PMS_001"
             >>> prod = Reader().open(path)
             >>> prod.get_mean_viewing_angles()
 
@@ -919,9 +919,9 @@ class DimapV2Product(VhrProduct):
 
             >>> from eoreader.reader import Reader
             >>> from eoreader.bands import *
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"IMG_PHR1B_PMS_001"
             >>> prod = Reader().open(path)
-            >>> prod.has_index(DETFOO)
+            >>> prod._has_mask(DimapV2MaskBandNames.CLD)
             True
 
         Args:
@@ -1314,10 +1314,10 @@ class DimapV2Product(VhrProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"S2A_MSIL1C_20200824T110631_N0209_R137_T30TTK_20200824T150432.SAFE.zip"
+            >>> path = r"IMG_PHR1B_PMS_001"
             >>> prod = Reader().open(path)
             >>> prod.get_cloud_cover()
-            55.5
+            0.0
 
         Returns:
             float: Cloud cover as given in the metadata

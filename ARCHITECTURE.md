@@ -39,7 +39,7 @@ and in [README.md](https://github.com/sertit/eoreader/blob/main/README.md).
 | Understanding the band abstraction | `eoreader/bands/bands.py` → `eoreader/bands/band_names.py` → `eoreader/bands/spectral_bands.py` |
 | Adding a new optical product       | `eoreader/products/optical/s2_product.py` → `optical_product.py` → `products/product.py`        |
 | Adding a new SAR product           | `eoreader/products/sar/sar_product.py` → `s1_product.py` → `eoreader/data/*.xml`                |
-| Understanding `load()`/`stack()`   | `eoreader/products/product.py` (`load`, `_load`, `_load_bands`, `stack`, `_collocate_bands`)    |
+| Understanding `load()`/`stack()`   | `eoreader/products/product.py` (thin facade) → `products/_core/pipeline.py` (`LoadPipeline`) → `products/_core/geometry.py` (`ProductGeometry`) |
 | Reader / constellation detection   | `eoreader/reader.py`                                                                            |
 | STAC integration                   | `eoreader/stac/stac_item.py` → `stac_utils.py` → `products/stac_product.py`                     |
 | Spectral indices                   | `eoreader/bands/indices.py` → `eoreader/bands/mappings.py`                                      |
@@ -57,7 +57,8 @@ and in [README.md](https://github.com/sertit/eoreader/blob/main/README.md).
    Each product maps these names to the raw sensor band (number or name) through a `BandMap`. 
    Downstream algorithms only ever see the semantic name and normalised units, never the sensor specifics.
 2. **Product class hierarchy**:
-   - `eoreader.products.product.Product` (base class): `load()`, `stack()`, `footprint`, `extent`, `centroid`, `crs`, `stac`, `plot()`, band path management, metadata reading (XML/HTML/archives), DEM warping, band collocation.
+   - `eoreader.products.product.Product` (base class): owns the product state and the public API (`load()`, `stack()`, `footprint`, `extent`, `centroid`, `crs`, `stac`, `plot()`) as a thin facade.
+   - `eoreader/products/_core/` (private collaborators, not public API): `ProductFileAccess` (file/archive access), `ProductMetadata` (metadata reading), `ProductPaths` (band naming, output/tmp lifecycle), `ProductGeometry` (transforms, warping, collocation), `LoadPipeline` (load/stack orchestration) and `SensorType` (optical/SAR). Each collaborator but `SensorType` (a leaf enum) holds a back-reference to the product, so virtual dispatch through `Product` preserves the constellation overrides.
    - `OpticalProduct(Product)` (optical base) and `SarProduct(Product)` (SAR base).
    - One module per constellation, e.g. `s2_product.py`, `landsat_product.py`, `capella_product.py`.
    - `CustomProduct(Product)`: a custom stack previously written by EOReader.
@@ -75,7 +76,8 @@ and in [README.md](https://github.com/sertit/eoreader/blob/main/README.md).
 | Module                                         | Purpose                                                                                                                            |
 |------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
 | `eoreader/reader.py`                           | `Reader` factory, `Constellation` enum, `CheckMethod`                                                                              |
-| `eoreader/products/product.py`                 | Base `Product`: `load()`, `stack()`, band management, STAC, plotting                                                               |
+| `eoreader/products/product.py`                 | Base `Product`: thin facade over `_core`, STAC, plotting                                                                          |
+| `eoreader/products/_core/`                     | Private collaborators of `Product`: `ProductFileAccess`, `ProductMetadata`, `ProductPaths`, `ProductGeometry`, `LoadPipeline`, `SensorType` |
 | `eoreader/products/optical/optical_product.py` | `OpticalProduct`, `CleanMethod`, `RawUnits`                                                                                        |
 | `eoreader/products/sar/sar_product.py`         | `SarProduct`, `SarProductType`, SNAP orchestration                                                                                 |
 | `eoreader/products/custom_product.py`          | `CustomProduct`, `CustomFields` (custom stacks)                                                                                    |
@@ -90,7 +92,7 @@ and in [README.md](https://github.com/sertit/eoreader/blob/main/README.md).
 | `eoreader/env_vars.py`                         | Environment variables that change behavior (documented there)                                                                      |
 | `eoreader/keywords.py`                         | Extra `load()`/`stack()` kwargs constants (`CLEAN_OPTICAL`, `TO_REFLECTANCE`, `EXO_KW`, ...)                                       |
 | `eoreader/exceptions.py`                       | `EoReaderError` hierarchy (`InvalidBandError`, `InvalidProductError`, ...)                                                         |
-| `eoreader/utils.py`                            | Path helpers, `use_dask()`, warping/collocation utilities                                                                          |
+| `eoreader/utils.py`                            | Generic helpers: source/data dirs, raster I/O (`read`, `write`, `stack`), archive readers, RPC handling, `use_dask()`, `get_default_transform()` |
 | `eoreader/__init__.py`                         | `cache` (`methodtools.lru_cache`), `EOREADER_NAME`, `DATETIME_FMT`                                                                 |
 | `eoreader/data/*.xml`                          | Default SNAP GPT graphs (S1/SAR/CPLX preprocessing, despeckling)                                                                   |
 
@@ -102,6 +104,7 @@ and in [README.md](https://github.com/sertit/eoreader/blob/main/README.md).
 | `eoreader/products/sar/`     | One module per constellation + base (`sar_product.py`)                        | SNAP-dependent                                                                                                   |
 | `eoreader/bands/`            | Band objects, enums, indices, mappings                                        | Entry point for the public band API                                                                              |
 | `eoreader/stac/`             | STAC item/extension creation                                                  | Optional `stac` extra                                                                                            |
+| `eoreader/products/_core/`   | Private collaborators of `Product` (file access, metadata, paths, geometry, load pipeline, sensor type) | Internal, not part of the public API |
 
 ---
 
