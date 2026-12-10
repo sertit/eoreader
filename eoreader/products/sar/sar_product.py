@@ -1014,7 +1014,7 @@ class SarProduct(Product):
             try:
                 # geo_region = window
                 # Take a buffer to prevent border effects from terrain correction
-                win_suffix = self._paths.window_suffix(window)
+                win_suffix = utils.get_window_suffix(window)
                 if win_suffix:
                     win_suffix = f"_{win_suffix}"
 

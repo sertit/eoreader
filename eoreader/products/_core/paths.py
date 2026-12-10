@@ -26,12 +26,12 @@ from __future__ import annotations
 import contextlib
 import os
 import shutil
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-import geopandas as gpd
-from sertit import AnyPath, files, path, types, vectors
+from sertit import AnyPath, files, path, types
 from sertit.types import AnyPathType
 
+from eoreader import utils
 from eoreader.bands import BandNames, to_str
 from eoreader.env_vars import CI_EOREADER_BAND_FOLDER, LEGACY_BAND_NAME_RESOLUTION
 
@@ -104,41 +104,6 @@ class ProductPaths:
 
         return out, exists
 
-    @staticmethod
-    def window_suffix(window: Any, max_extent: gpd.GeoDataFrame = None) -> str:
-        """Get the window suffix to add it into band filenames"""
-        win_suffix = ""
-        if window is not None:
-            equals = False
-
-            # Only add a window suffix in case the window doesn't correspond to the product extent
-            if max_extent is not None:
-                if path.is_path(window):
-                    win = vectors.read(window).dissolve().geometry
-                elif isinstance(window, gpd.GeoDataFrame):
-                    win = window.dissolve().geometry
-                else:
-                    win = window
-
-                with contextlib.suppress(Exception):
-                    ext = max_extent.dissolve().geometry
-                    equals = ext.crs == win.crs and (
-                        win.geom_equals_exact(ext, tolerance=0.1).any()
-                        or ext.geometry.within(win).any()
-                    )
-
-            if not equals:
-                if path.is_path(window):
-                    win_suffix = path.get_filename(window)
-                elif isinstance(window, gpd.GeoDataFrame):
-                    win_suffix = window.attrs.get("name")
-
-                # Fallback
-                if not win_suffix:
-                    win_suffix = f"win{files.hash_file_content(str(window))}"
-
-        return win_suffix
-
     def band_file_name(
         self,
         band: BandNames,
@@ -168,7 +133,7 @@ class ProductPaths:
             # This way we can avoid RecursionError when computing extents (which doesn't have a window)
             max_extent = self._p.extent()
 
-        win_suffix = self.window_suffix(window, max_extent=max_extent)
+        win_suffix = utils.get_window_suffix(window, max_extent=max_extent)
         if win_suffix:
             win_suffix = f"_{win_suffix}"
 

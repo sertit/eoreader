@@ -10,7 +10,7 @@
 - FIX: Replace deprecated `resolution` arg by `quad_segs` in `geopandas`' buffer function  (since geopandas 1.2)
 - FIX: Use @ matmul op for affine>=3.0.0 [#335](https://github.com/sertit/eoreader/issues/335)
 - OPTIM: Systematically dezoom and use nearest resampling for footprint computation
-- INTERNAL: Split the `Product` class into private `_core` collaborators (file access, metadata, band paths, geometry, load/stack pipeline); the public API is unchanged, except `eoreader.utils.get_window_suffix` is removed
+- INTERNAL: Split the `Product` class into private `_core` collaborators (file access, metadata, band paths, geometry, load/stack pipeline); the public API is unchanged
 - DEPS: Switching rasters/vectors backend to GeoUtils (through `sertit` v2.0.0) 
 - DEPS: Pin `geopandas>=1.0.0` (for `union_all`)
 - DOC: Update custom.css to handle correctly the dark mode
