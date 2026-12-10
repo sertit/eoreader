@@ -257,9 +257,11 @@ class HlsProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"HLS.S30.T60HTE.2022103T222539.v2.0"
+            >>> path = r"HLS.S30.T60FXK.2022331T214909.v2.0"
             >>> prod = Reader().open(path)
             >>> prod.footprint()
+                                                          geometry
+            0 0  POLYGON ((600000 -5609760, 600000 -5499960, 70...
 
         Override of the generic function because HLS nodata comes from the Fmask QA band instead of the regular bands.
         Indeed, a pixel is nodata when the Fmask flags it as such, whatever its value in the regular bands.
@@ -594,10 +596,12 @@ class HlsProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"HLS.S30.T60HTE.2022103T222539.v2.0"
+            >>> path = r"HLS.S30.T60FXK.2022331T214909.v2.0"
             >>> prod = Reader().open(path)
             >>> prod.get_datetime(as_datetime=True)
+            datetime.datetime(2022, 11, 27, 21, 49, 48, 678784)
             >>> prod.get_datetime(as_datetime=False)
+            '20221127T214948'
 
         Args:
             as_datetime (bool): Return the date as a datetime.datetime. If false, returns a string.
@@ -670,9 +674,10 @@ class HlsProduct(OpticalProduct):
 
             >>> from eoreader.reader import Reader
             >>> from eoreader.bands import *
-            >>> path = r"HLS.S30.T60HTE.2022103T222539.v2.0"
+            >>> path = r"HLS.S30.T60FXK.2022331T214909.v2.0"
             >>> prod = Reader().open(path)
             >>> prod.get_band_paths([GREEN, RED])
+            {<SpectralBandNames.GREEN: 'GREEN'>: WindowsPath('HLS.S30.T60FXK.2022331T214909.v2.0/HLS.S30.T60FXK.2022331T214909.v2.0.B03.tif'), <SpectralBandNames.RED: 'RED'>: WindowsPath('HLS.S30.T60FXK.2022331T214909.v2.0/HLS.S30.T60FXK.2022331T214909.v2.0.B04.tif')}
 
         Args:
             band_list (list): List of the wanted bands
@@ -878,9 +883,10 @@ class HlsProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"HLS.S30.T60HTE.2022103T222539.v2.0"
+            >>> path = r"HLS.S30.T60FXK.2022331T214909.v2.0"
             >>> prod = Reader().open(path)
             >>> prod.get_mean_sun_angles()
+            (50.8114320532222, 37.2612285279726)
 
         Returns:
             (float, float): Mean Azimuth and Zenith angle
@@ -984,9 +990,10 @@ class HlsProduct(OpticalProduct):
         .. code-block:: python
 
             >>> from eoreader.reader import Reader
-            >>> path = r"HLS.S30.T60HTE.2022103T222539.v2.0"
+            >>> path = r"HLS.S30.T60FXK.2022331T214909.v2.0"
             >>> prod = Reader().open(path)
             >>> prod.get_cloud_cover()
+            46.0
 
         Returns:
             float: Cloud cover as given in the metadata

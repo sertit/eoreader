@@ -921,6 +921,8 @@ class DimapV2Product(VhrProduct):
             >>> from eoreader.bands import *
             >>> path = r"IMG_PHR1B_PMS_001"
             >>> prod = Reader().open(path)
+            >>> prod._has_mask(DimapV2MaskBandNames.CLD)
+            True
 
         Args:
             mask (BandNames): Mask
@@ -1315,6 +1317,7 @@ class DimapV2Product(VhrProduct):
             >>> path = r"IMG_PHR1B_PMS_001"
             >>> prod = Reader().open(path)
             >>> prod.get_cloud_cover()
+            0.0
 
         Returns:
             float: Cloud cover as given in the metadata

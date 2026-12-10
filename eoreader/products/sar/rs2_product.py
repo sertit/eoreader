@@ -601,6 +601,7 @@ class Rs2Product(SarProduct):
             >>> path = r"RS2_OK73950_PK661843_DK590667_U25W2_20160228_112418_HH_SGF.zip"
             >>> prod = Reader().open(path)
             >>> prod.get_orbit_direction().value
+            'ASCENDING'
 
         Returns:
             OrbitDirection: Orbit direction (ASCENDING/DESCENDING)

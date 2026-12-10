@@ -365,6 +365,8 @@ class PlanetProduct(OpticalProduct):
             >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
             >>> prod.footprint()
+                                                          geometry
+            0 0  POLYGON ((171219 9064881, 171129 9064671, 1709...
 
         Override of the generic function because Planet nodata comes from the unusable data mask (UDM) instead of a QA band.
         Indeed, the UDM flags the unusable pixels once for the whole product, whatever the band.
@@ -401,6 +403,7 @@ class PlanetProduct(OpticalProduct):
             >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
             >>> prod.get_band_paths([GREEN, RED])
+            {<SpectralBandNames.GREEN: 'GREEN'>: '/vsizip/20210406_015904_37_2407.zip/files/PSScene4Band/20210406_015904_37_2407/analytic_udm2/20210406_015904_37_2407_3B_AnalyticMS.tif', <SpectralBandNames.RED: 'RED'>: '/vsizip/20210406_015904_37_2407.zip/files/PSScene4Band/20210406_015904_37_2407/analytic_udm2/20210406_015904_37_2407_3B_AnalyticMS.tif'}
 
         Args:
             band_list (list): List of the wanted bands
@@ -802,6 +805,8 @@ class PlanetProduct(OpticalProduct):
             >>> from eoreader.bands import *
             >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
+            >>> prod._has_mask(PlanetMaskBandNames.CLEAR)
+            True
 
         Args:
             mask (BandNames): Mask
@@ -903,6 +908,23 @@ class PlanetProduct(OpticalProduct):
             >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
             >>> prod._open_mask_udm2("UNUSABLE")
+            <xarray.DataArray '20210406_015904_37_2407_3B_udm2' (band: 1, y: 9374, x: 13320)> Size: 499MB
+            dask.array<getitem, shape=(1, 9374, 13320), dtype=float32, chunksize=(1, 9374, 13320), chunktype=numpy.ndarray>
+            Coordinates:
+              * band         (band) int64 8B 1
+              * y            (y) float64 75kB 9.065e+06 9.065e+06 ... 9.037e+06 9.037e+06
+              * x            (x) float64 107kB 1.667e+05 1.667e+05 ... 2.066e+05 2.066e+05
+                spatial_ref  int64 8B 0
+            Attributes:
+                AREA_OR_POINT:             Area
+                scale_factor:              1.0
+                add_offset:                0.0
+                long_name:                 ('clear', 'snow', 'shadow', 'haze_light', 'haz...
+                overview_factors:          []
+                overview_selected_level:   -1
+                overview_selected_factor:  1
+                block_shape:               (2048, 2048)
+                path:                      /vsizip/20210406_015904_37_2407.zip/files/PSSc...
 
         Args:
             mask_id: Mask ID
@@ -1062,6 +1084,7 @@ class PlanetProduct(OpticalProduct):
             >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
             >>> prod.get_mean_sun_angles()
+            (59.82538, 29.181579999999997)
 
         Returns:
             (float, float): Mean Azimuth and Zenith angle
@@ -1209,6 +1232,7 @@ class PlanetProduct(OpticalProduct):
             >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
             >>> prod.get_cloud_cover()
+            12.4
 
         Returns:
             float: Cloud cover as given in the metadata
@@ -1252,6 +1276,7 @@ class PlanetProduct(OpticalProduct):
             >>> path = r"20210406_015904_37_2407.zip"
             >>> prod = Reader().open(path)
             >>> prod.get_orbit_direction().value
+            'DESCENDING'
 
         Returns:
             OrbitDirection: Orbit direction (ASCENDING/DESCENDING)

@@ -1157,6 +1157,8 @@ class LandsatProduct(OpticalProduct):
             >>> from eoreader.bands import *
             >>> path = r"LC08_L1GT_023030_20200518_20200527_01_T2"
             >>> prod = Reader().open(path)
+            >>> prod._has_mask(LandsatMaskBandNames.BQA)
+            True
 
         Args:
             mask (BandNames): Mask
@@ -1949,6 +1951,7 @@ class LandsatProduct(OpticalProduct):
             >>> path = r"LC08_L1GT_023030_20200518_20200527_01_T2"
             >>> prod = Reader().open(path)
             >>> prod.get_cloud_cover()
+            100.0
 
         Returns:
             float: Cloud cover as given in the metadata
