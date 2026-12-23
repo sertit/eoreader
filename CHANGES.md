@@ -20,6 +20,7 @@
 - DOC: Update notebooks
 - DOC: Add CNES / Geodes Tools acknowledgement in CONTEXT.md [#340](https://github.com/sertit/eoreader/issues/340)
 - DOC: Align the constellation docstring examples with their own product, fix the residual docstring drift and document the `_core` collaborators in ARCHITECTURE.md
+- DOC: Clarify that `remove_tmp` controls cleanup rather than preventing temporary file creation [#296](https://github.com/sertit/eoreader/issues/296)
 - CI: Correctly handle dask states during tests
 
 ## 0.24.4 (2026-09-28)
